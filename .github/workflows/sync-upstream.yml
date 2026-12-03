@@ -1,6 +1,6 @@
 name: Sync Upstream
 
-run-name: Sync rustdesk/rustdesk master, hbb_common and tags
+run-name: Sync rustdesk/rustdesk master, hbb_common and customized releases
 
 on:
   schedule:
@@ -174,11 +174,9 @@ jobs:
         if: steps.sync.outputs.changed == 'true'
         run: git push origin master
 
-      - name: Detect and synchronize upstream tags
+      - name: Fetch upstream release tags
         id: tags
         shell: bash
-        env:
-          TAG_PUSH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
 
@@ -205,15 +203,9 @@ jobs:
           count="$(wc -l < "$changed_tags" | tr -d ' ')"
           echo "changed_count=$count" >> "$GITHUB_OUTPUT"
 
-          # GITHUB_TOKEN pushes leave upstream tags intact without launching their old workflows.
-          tag_auth="$(printf 'x-access-token:%s' "$TAG_PUSH_TOKEN" | base64 -w0)"
-          echo "::add-mask::$tag_auth"
           while IFS= read -r tag; do
             [[ -n "$tag" ]] || continue
             git fetch upstream "+refs/tags/$tag:refs/tags/$tag"
-            git -c http.https://github.com/.extraheader= \
-              -c http.https://github.com/.extraheader="AUTHORIZATION: basic $tag_auth" \
-              push origin "+refs/tags/$tag:refs/tags/$tag"
           done < "$changed_tags"
 
           {
@@ -332,5 +324,5 @@ jobs:
           echo "### Upstream synchronization" >> "$GITHUB_STEP_SUMMARY"
           echo "- hbb_common changed: \`${{ steps.hbb.outputs.changed || 'unknown' }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- master changed: \`${{ steps.sync.outputs.changed || 'unknown' }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- tags synchronized: \`${{ steps.tags.outputs.changed_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- upstream tags fetched locally: \`${{ steps.tags.outputs.changed_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- releases dispatched: \`${{ steps.releases.outputs.pending_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
