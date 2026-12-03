@@ -139,6 +139,9 @@ def prepare(root, hbb, tag, no_push):
         (snapshot / ".github/workflows/flutter-tag.yml").write_bytes(wrapper)
         gitmodules = snapshot / ".gitmodules"
         hbb_url = git(hbb, "remote", "get-url", "origin")
+        hbb_url = re.sub(
+            r"^(?:git@github\.com:|ssh://git@github\.com/)", "https://github.com/", hbb_url
+        )
         git(snapshot, "config", "--file", str(gitmodules), "submodule.libs/hbb_common.url", hbb_url)
         repair(snapshot)
         git(snapshot, "add", ".gitmodules", ".github/workflows/flutter-tag.yml",
