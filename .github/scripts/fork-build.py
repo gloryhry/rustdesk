@@ -41,6 +41,13 @@ def repair(root):
     if repaired != source:
         workflow.write_text(repaired)
 
+    fdroid = root / ".github/workflows/fdroid.yml"
+    source = fdroid.read_text()
+    if not re.search(r"(?m)^permissions:", source):
+        if source.count("\njobs:\n") != 1:
+            raise RuntimeError("Unexpected F-Droid jobs block; review upstream workflow changes")
+        fdroid.write_text(source.replace("\njobs:\n", "\npermissions:\n  contents: write\n\njobs:\n", 1))
+
     keys = root / "libs/base/src/config/keys.rs"
     if keys.exists():
         source = keys.read_text()
@@ -130,7 +137,7 @@ def prepare(root, hbb, tag, no_push):
         git(snapshot, "config", "--file", str(gitmodules), "submodule.libs/hbb_common.url", hbb_url)
         repair(snapshot)
         git(snapshot, "add", ".gitmodules", ".github/workflows/flutter-tag.yml",
-            ".github/workflows/flutter-build.yml")
+            ".github/workflows/flutter-build.yml", ".github/workflows/fdroid.yml")
         if (snapshot / "libs/base/src/config/keys.rs").exists():
             git(snapshot, "add", "libs/base/src/config/keys.rs")
         git(snapshot, "update-index", "--cacheinfo", f"160000,{hbb_sha},libs/hbb_common")
