@@ -302,7 +302,14 @@ jobs:
             [[ -n "$tag" ]] || continue
             release_ref="$(python3 .github/scripts/fork-build.py prepare-release \
               --hbb _sync_hbb_common --tag "$tag")"
-            gh workflow run flutter-tag.yml --repo "$GH_REPO" --ref "$release_ref" -f release-tag="$tag"
+            tag_ref="$(git ls-remote --tags --refs origin "refs/tags/$tag")"
+            if [[ -z "$tag_ref" ]]; then
+              # New release tags point at customized snapshots and trigger their wrapper.
+              git fetch origin "$release_ref"
+              git push origin "FETCH_HEAD:refs/tags/$tag"
+            else
+              gh workflow run flutter-tag.yml --repo "$GH_REPO" --ref "$release_ref" -f release-tag="$tag"
+            fi
             echo "- $tag build source: \`$release_ref\`" >> "$GITHUB_STEP_SUMMARY"
           done <<< "${{ steps.releases.outputs.pending_tags }}"
 
@@ -325,4 +332,4 @@ jobs:
           echo "- hbb_common changed: \`${{ steps.hbb.outputs.changed || 'unknown' }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- master changed: \`${{ steps.sync.outputs.changed || 'unknown' }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- upstream tags fetched locally: \`${{ steps.tags.outputs.changed_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- releases dispatched: \`${{ steps.releases.outputs.pending_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- releases started: \`${{ steps.releases.outputs.pending_count || '0' }}\`" >> "$GITHUB_STEP_SUMMARY"
