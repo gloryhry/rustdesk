@@ -145,7 +145,6 @@ jobs:
             # These files are owned by this fork and intentionally differ from upstream.
             git checkout HEAD -- "${fork_files[@]}"
             python3 .github/scripts/fork-build.py repair
-            git add "${fork_files[@]}" .github/workflows/flutter-build.yml .github/workflows/fdroid.yml libs/base/src/config/keys.rs
 
             # The superproject must point at the synchronized customized hbb_common fork.
             git update-index --cacheinfo 160000,"$HBB_SHA",libs/hbb_common
@@ -163,6 +162,7 @@ jobs:
               exit "$merge_rc"
             fi
 
+            git add "${fork_files[@]}" .github/workflows/flutter-build.yml .github/workflows/fdroid.yml libs/base/src/config/keys.rs
             git commit -m "Merge upstream/master while preserving fork customizations"
           fi
 
