@@ -84,7 +84,7 @@ async fn unavailable_host_clears_local_trust_before_removal() {
         .unwrap();
     let previous = Config2::get_for_sync().unwrap();
     let settings = Config::get();
-    let options = Config::get_options();
+    let options = Config2::get().options;
     config::refresh_from_server().await.unwrap();
     let imported: Config2 = hbb_common::config::load_path(Config2::file());
     assert_eq!(Config::get(), settings);
