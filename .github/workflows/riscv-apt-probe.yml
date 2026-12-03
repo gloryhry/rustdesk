@@ -12,7 +12,36 @@ jobs:
   apt-probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    name: apt-probe (${{ matrix.mirror }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mirror: ec2
+            archive: http://us-west-2.ec2.archive.ubuntu.com/ubuntu
+            security: http://us-west-2.ec2.archive.ubuntu.com/ubuntu
+          - mirror: canonical
+            archive: http://archive.ubuntu.com/ubuntu
+            security: http://security.ubuntu.com/ubuntu
+    env:
+      APT_ARCHIVE_URI: ${{ matrix.archive }}
+      APT_SECURITY_URI: ${{ matrix.security }}
     steps:
+      - name: Select diagnostic native mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo APT_ARCHIVE_URI="$APT_ARCHIVE_URI" APT_SECURITY_URI="$APT_SECURITY_URI" python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          path = Path('/etc/apt/sources.list.d/ubuntu.sources')
+          blocks = path.read_text().split('\n\n')
+          for i, block in enumerate(blocks):
+              uri = os.environ['APT_SECURITY_URI'] if 'Suites: noble-security' in block else os.environ['APT_ARCHIVE_URI']
+              blocks[i] = re.sub(r'^URIs:.*$', 'URIs: ' + uri, block, flags=re.M)
+          path.write_text('\n\n'.join(blocks))
+          PY
+
       - name: Inspect initial runner packages
         shell: bash
         run: |
