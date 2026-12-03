@@ -2537,7 +2537,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
+          # Regional mirrors can lag ports.ubuntu.com and break Multi-Arch co-installation.
+          sudo sed -i -e 's/^Types: deb$/Types: deb\nArchitectures: amd64/' \
+            -e 's|^URIs:.*|URIs: http://archive.ubuntu.com/ubuntu|' \
+            /etc/apt/sources.list.d/ubuntu.sources
           sudo tee /etc/apt/sources.list.d/ports-riscv64.sources > /dev/null <<'EOF'
           Types: deb
           URIs: http://ports.ubuntu.com/ubuntu-ports
