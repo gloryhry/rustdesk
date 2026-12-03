@@ -38,6 +38,11 @@ def repair(root):
     if "    permissions:" in job and job.count(permissions) != 1:
         raise RuntimeError("Unexpected SBOM permissions; review upstream workflow changes")
     repaired = source[:match.start()] + job.replace(permissions, "") + source[match.end():]
+    repaired = repaired.replace(
+        "target: aarch64-apple-darwin,\n              os: macos-14,",
+        "target: aarch64-apple-darwin,\n              os: macos-15,",
+        1,
+    )
     if repaired != source:
         workflow.write_text(repaired)
 
