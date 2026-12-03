@@ -17,12 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mirror: ec2
-            archive: http://us-west-2.ec2.archive.ubuntu.com/ubuntu
-            security: http://us-west-2.ec2.archive.ubuntu.com/ubuntu
-          - mirror: canonical
+          - mirror: canonical-archive
             archive: http://archive.ubuntu.com/ubuntu
-            security: http://security.ubuntu.com/ubuntu
+            security: http://archive.ubuntu.com/ubuntu
     env:
       APT_ARCHIVE_URI: ${{ matrix.archive }}
       APT_SECURITY_URI: ${{ matrix.security }}
