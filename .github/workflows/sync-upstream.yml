@@ -130,7 +130,7 @@ jobs:
             # Re-apply fork-owned files after a pure upstream fast-forward.
             git checkout "$before" -- "${fork_files[@]}"
             python3 .github/scripts/fork-build.py repair
-            git add .github/workflows/flutter-build.yml libs/base/src/config/keys.rs
+            git add .github/workflows/flutter-build.yml .github/workflows/fdroid.yml libs/base/src/config/keys.rs
             git update-index --cacheinfo 160000,"$HBB_SHA",libs/hbb_common
             if ! git diff --cached --quiet; then
               git commit -m "chore: restore fork customizations after upstream sync"
@@ -145,7 +145,7 @@ jobs:
             # These files are owned by this fork and intentionally differ from upstream.
             git checkout HEAD -- "${fork_files[@]}"
             python3 .github/scripts/fork-build.py repair
-            git add "${fork_files[@]}" .github/workflows/flutter-build.yml libs/base/src/config/keys.rs
+            git add "${fork_files[@]}" .github/workflows/flutter-build.yml .github/workflows/fdroid.yml libs/base/src/config/keys.rs
 
             # The superproject must point at the synchronized customized hbb_common fork.
             git update-index --cacheinfo 160000,"$HBB_SHA",libs/hbb_common
